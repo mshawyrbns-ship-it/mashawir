@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>احجز مشوارك – مشاوير خاصة بني سويف</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0d0d0d;--card:#1a1a1a;--text:#f5f1e6;--mute:#a8a294;--gold:#d4a843;--line:#333;--on-gold:#111}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf7ef;--card:#fff;--text:#1b1b1b;--mute:#6b665a;--gold:#b8860b;--line:#ddd5bf;--on-gold:#fff}}
+:root[data-theme="light"]{--bg:#faf7ef;--card:#fff;--text:#1b1b1b;--mute:#6b665a;--gold:#b8860b;--line:#ddd5bf;--on-gold:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+h1{color:var(--gold);font-size:22px;margin:8px 0 2px;text-align:center}
+.sub{color:var(--mute);text-align:center;font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--gold);margin:10px 0 4px}
+select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit}
+.seg button.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:bold}
+.seg button:disabled{opacity:.4}
+.price{text-align:center}
+.price .n{font-size:34px;color:var(--gold);font-weight:bold}
+.price .t{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font-size:17px;font-weight:bold;font-family:inherit;margin-top:6px}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-size:15px;padding:10px}
+.err{color:#e5614f;font-size:13px;min-height:18px;margin-top:6px}
+.hide{display:none}
+.ok{color:var(--gold);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🚗 احجز مشوارك</h1>
+<p class="sub">مشاوير خاصة بني سويف – عربيات حديثة مكيفة وسواقين ملتزمين</p>
+
+<div class="card">
+<label>هتتحرك من فين؟</label>
+<input type="text" id="from" placeholder="مثال: بني سويف">
+<label>رايح فين؟</label>
+<input type="text" id="to" placeholder="مثال: مطار القاهرة">
+<label>نوع المشوار</label>
+<div class="seg"><button type="button" id="b1" class="on">ذهاب فقط</button><button type="button" id="b2">ذهاب وعودة</button></div>
+<div id="docNote" class="note hide">مشوار الدكتور دايماً ذهاب وعودة.</div>
+</div>
+
+<div class="card price" id="priceBox">
+<div class="t">السعر</div>
+<div class="n" id="pn">—</div>
+<div class="note" id="pnote"></div>
+</div>
+
+<div class="card hide" id="waitCard">
+<label>هتستنى كام ساعة؟ (للمشاوير ذهاب وعودة)</label>
+<input type="number" id="wait" min="0" max="12" inputmode="numeric" placeholder="0">
+<div class="note" id="wnote"></div>
+</div>
+
+<div class="card">
+<div class="row">
+<div><label>التاريخ</label><input type="date" id="date"></div>
+<div><label id="tlabel">ميعاد التحرك</label><div class="row" style="gap:6px"><input type="number" id="mm" min="0" max="59" inputmode="numeric" placeholder="دقيقة"><input type="number" id="hh" min="1" max="12" inputmode="numeric" placeholder="ساعة"></div>
+<div class="seg" style="margin-top:6px"><button type="button" id="am">ص</button><button type="button" id="pm">م</button></div>
+<input type="hidden" id="time"></div>
+</div>
+<div id="goBox" class="hide"><label>ميعاد التحرك (بيتحسب أوتوماتيك)</label><input type="text" id="go" readonly tabindex="-1" style="pointer-events:none"></div>
+<div id="durBox" class="hide"><label>مدة المشوار لحد المطار (بالساعات)</label><input type="number" id="dur" min="1" max="8" step="0.5" value="2.5" inputmode="decimal"><div class="note">ممكن تغيرها لو عايز تتحرك بدري أو متأخر، مثلا 2 أو 3 ساعات.</div></div>
+<div id="leave" class="ok hide"></div>
+<div class="row">
+<div><label>عدد الأفراد</label><input type="number" id="pax" min="1" max="12" inputmode="numeric" value="1"></div>
+<div><label>عدد الشنط</label><input type="number" id="bags" min="0" max="12" inputmode="numeric" value="0"></div>
+</div>
+<label>الاسم</label>
+<input type="text" id="name" autocomplete="name">
+<label>رقم الموبايل</label>
+<input type="tel" id="phone" inputmode="tel" autocomplete="tel">
+<label>لوكيشن مكان الركوب (إجباري) *</label>
+<button type="button" class="btn ghost" id="loc">📍 حدد لوكيشني</button>
+<input type="text" id="lin" dir="ltr" placeholder="أو الصق لينك جوجل ماب هنا" style="margin-top:8px">
+<div id="locmsg" class="note"></div>
+<label>العنوان بالتفصيل (اختياري)</label>
+<textarea id="addr" rows="2" placeholder="أقرب علامة أو اسم الشارع"></textarea>
+</div>
+
+<div class="err" id="err"></div>
+<button type="button" class="btn" id="send">ابعت الطلب على واتساب</button>
+<p class="note" style="text-align:center">الكابتن هيأكد الحجز معاك على واتساب.</p>
+</div>
+
+<script>
+var PHONE="201229222119";
+var $=function(i){return document.getElementById(i)};
+var round=false,LV="";
+var PR={city:[1600,1800],wasta:[1600,1800],nasser:[1700,1900],beba:[1900,2200],ihnasya:[1900,2200],samasta:[2100,2400],fashn:[2100,2400],v1:[1700,1900],v2:[1700,1900],v3:[1700,1900],v4:[1700,1900],v5:[1800,2000],vbi:[2000,2300],vsf:[2200,2500]};
+var FAR={minya:[1700,2000],alex:[4500,4500],borg:[4000,4500],hur:[5000,5000]};
+function nz(s){return s.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim()}
+function has(s,w){return s.indexOf(w)>-1}
+function areaKey(t){var s=nz(t===undefined?$("from").value:t),v=has(s,"قريه");
+ if(has(s,"طنسا")||has(s,"بني مالو"))return "v1";
+ if(has(s,"برانقه"))return "v2";
+ if(has(s,"تزمنت"))return "v3";
+ if(has(s,"بني هارون"))return "v4";
+ if(has(s,"ابشنا"))return "v5";
+ if(has(s,"ببا"))return v?"vbi":"beba";
+ if(has(s,"اهناسيا"))return v?"vbi":"ihnasya";
+ if(has(s,"سمسطا"))return v?"vsf":"samasta";
+ if(has(s,"فشن"))return v?"vsf":"fashn";
+ if(has(s,"واسطه"))return "wasta";
+ if(has(s,"ناصر"))return "nasser";
+ if(has(s,"بني سويف"))return "city";
+ return ""}
+function destKey(t){var s=nz(t===undefined?$("to").value:t).toLowerCase();
+ if(has(s,"سفنكس")||has(s,"sphinx"))return "sph";
+ if(has(s,"منيا"))return "minya";
+ if(has(s,"برج العرب"))return "borg";
+ if(has(s,"اسكندريه"))return "alex";
+ if(has(s,"غردقه"))return "hur";
+ if(has(s,"دكتور")||has(s,"عمليه")||has(s,"مستشفي"))return "doc";
+ if(has(s,"مطار")||has(s,"airport"))return "air";
+ if(has(s,"قاهره"))return "cai";
+ return ""}
+function R(){
+ var a=areaKey(),d=destKey();
+ if(a&&d)return {a:a,d:d,rev:false};
+ var a2=areaKey($("to").value),d2=destKey($("from").value);
+ if(a2&&d2)return {a:a2,d:d2,rev:true};
+ return {a:a,d:d,rev:false};
+}
+function isAir(){var k=R().d;return k==="air"||k==="sph"}
+function fmt(n){return n.toLocaleString("ar-EG")+" جنيه"}
+
+function waitCost(h){
+  var eff=isAir()?Math.max(0,h-1):h;
+  return 50*Math.min(eff,2)+100*Math.max(0,eff-2);
+}
+function basePrice(){
+  var r=R(),a=r.a,d=r.d,i=round?1:0;
+  if((d==="air"||d==="sph"||d==="cai"||d==="doc")&&PR[a])return PR[a][i];
+  if(FAR[d]&&a==="city")return FAR[d][i];
+  return null;
+}
+function pad(n){return (n<10?"0":"")+n}
+function update(){
+  var d=R().d;
+  if(d==="doc"){round=true}
+  $("b1").disabled=(d==="doc");
+  $("b1").className=round?"":"on";$("b2").className=round?"on":"";
+  $("docNote").className="note"+(d==="doc"?"":" hide");
+  var p=basePrice(),w=parseInt($("wait").value||"0",10)||0,tot=p;
+  $("waitCard").className="card"+(round?"":" hide");
+  var wn="الانتظار 50 جنيه للساعة لأول ساعتين، وبعدها 100 جنيه للساعة.";
+  if(isAir())wn="في المطار أول ساعة انتظار مجانية، وبعدها 50 جنيه للساعة لأول ساعتين، ثم 100 جنيه للساعة.";
+  $("wnote").textContent=wn;
+  if(p===null){$("pn").textContent="—";$("pnote").textContent="السعر هيحدده الإدارة في أقرب وقت.";}
+  else{
+    var wc=round?waitCost(w):0;tot=p+wc;
+    $("pn").textContent=fmt(tot);
+    $("pnote").textContent=(round&&wc>0?("المشوار "+fmt(p)+" + الانتظار "+fmt(wc)):"شامل كروت الطريق")+"";
+  }
+  var f=R().a,rv=R().rev;
+  var air=isAir();
+  $("durBox").className=(air&&!rv&&!round&&f==="city")?"":"hide";
+  $("tlabel").textContent=rv?"ميعاد وصول الطائرة":(air?"ميعاد الطيران":"ميعاد التحرك");
+  var lv=$("leave"),t=$("time").value;LV="";
+  if(rv&&t){lv.textContent="الكابتن هيستناك في المطار بعد وصول طيارتك.";lv.className="ok";}
+  else if(air&&f==="city"&&t){
+    var s=t.split(":"),dur=round?2.5:parseFloat($("dur").value);if(!(dur>0))dur=2.5;var m=(parseInt(s[0],10)*60+parseInt(s[1],10)-Math.round(dur*60)-(round?0:120)+1440)%1440;LV=pad(Math.floor(m/60))+":"+pad(m%60);
+    lv.textContent="المشوار بياخد حوالي "+dur+" ساعة، فلازم تتحرك من بني سويف الساعة "+fmt12(LV)+(round?".":" عشان توصل المطار قبل الطيران بساعتين.");
+    lv.className="ok";
+  }else if(air&&t){lv.textContent="ميعاد التحرك هيتحدد معاك مع الكابتن.";lv.className="ok"}
+  else lv.className="ok hide";
+  $("goBox").className=LV?"":"hide";$("go").value=fmt12(LV);
+  return tot;
+}
+$("b1").onclick=function(){round=false;update()};
+$("b2").onclick=function(){round=true;update()};
+["from","to","wait","time","dur"].forEach(function(i){$(i).addEventListener("input",update);$(i).addEventListener("change",update)});
+
+$("loc").onclick=function(){
+  $("locmsg").textContent="";
+  try{
+    if(!navigator.geolocation){$("locmsg").textContent="الجهاز مش داعم تحديد اللوكيشن، افتح جوجل ماب وانسخ لينك مكانك والصقه فوق.";return}
+    $("locmsg").textContent="بنحدد مكانك...";
+    navigator.geolocation.getCurrentPosition(function(p){
+      var l="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
+      $("lin").value=l;
+      $("locmsg").textContent="تم إضافة لوكيشنك ✅";
+    },function(){$("locmsg").textContent="مقدرناش نحدد مكانك. فعّل اللوكيشن في الموبايل واضغط تاني، أو الصق لينك جوجل ماب في الخانة."},{timeout:10000});
+  }catch(e){$("locmsg").textContent="الصق لينك جوجل ماب لمكانك في الخانة."}
+};
+
+$("send").onclick=function(){
+  var nm=$("name").value.trim(),ph=$("phone").value.trim(),ad=$("addr").value.trim(),lin=$("lin").value.trim();
+  var er="";
+  if(!$("from").value.trim())er="اكتب هتتحرك من فين";
+  else if(!$("to").value.trim())er="اكتب رايح فين";
+  else if(!nm)er="اكتب اسمك";
+  else if(!ph)er="اكتب رقم الموبايل";
+  else if(!$("date").value)er="اختار التاريخ";
+  else if(!$("time").value)er=($("hh").value&&!AP)?"اختار ص ولا م":"اكتب الميعاد (الساعة والدقايق) واختار ص أو م";
+  else if(!R().rev&&!/https?:\/\//.test(lin))er="لازم تبعت لوكيشن مكان الركوب: اضغط زر تحديد اللوكيشن أو الصق لينك الخريطة";
+  $("err").textContent=er;if(er)return;
+  var tot=update();
+  var L=["طلب حجز مشوار","الاسم: "+nm,"الموبايل: "+ph,
+   "من: "+$("from").value.trim(),"إلى: "+$("to").value.trim(),"نوع المشوار: "+(round?"ذهاب وعودة":"ذهاب فقط"),
+   "التاريخ: "+$("date").value,(R().rev?"ميعاد وصول الطائرة: ":(isAir()?"ميعاد الطيران: ":"ميعاد التحرك: "))+fmt12($("time").value),
+   "عدد الأفراد: "+$("pax").value,"عدد الشنط: "+$("bags").value];
+  if(round&&$("wait").value)L.push("ساعات الانتظار: "+$("wait").value);
+  if(LV&&!R().rev)L.push("ميعاد التحرك من بني سويف: "+fmt12(LV));
+  L.push("لوكيشن مكان الركوب: "+lin);if(ad)L.push("العنوان: "+ad);
+  L.push(tot===null?"السعر: لسه هيتحدد من الإدارة":"السعر: "+fmt(tot));
+  window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(L.join("\n")),"_blank");
+};
+var AP="";
+function fmt12(v){if(!v)return "";var h=parseInt(v.slice(0,2),10);return pad(h%12||12)+":"+v.slice(3,5)+" "+(h>=12?"م":"ص")}
+function sync(){var h=parseInt($("hh").value,10),m=parseInt($("mm").value||"0",10);
+ $("am").className=AP==="am"?"on":"";$("pm").className=AP==="pm"?"on":"";
+ if(h>=1&&h<=12&&m>=0&&m<=59&&AP){$("time").value=pad(h%12+(AP==="pm"?12:0))+":"+pad(m)}else $("time").value="";
+ update()}
+$("hh").addEventListener("input",sync);$("mm").addEventListener("input",sync);
+$("am").onclick=function(){AP="am";sync()};$("pm").onclick=function(){AP="pm";sync()};
+try{var d0=new Date();$("date").min=d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad(d0.getDate())}catch(e){}
+update();
+</script>
+</body>
+</html>
